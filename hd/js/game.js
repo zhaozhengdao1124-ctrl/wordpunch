@@ -633,9 +633,13 @@ WF.Game = class {
     yield () => L.done;
     yield () => W.anim === 'idle' || W.done;
     yield 18;
-    W.play(W.has('celebrate') ? 'celebrate' : 'idle', Object.assign({ hold: true }, this.camp ? this.campCelebrateOpts(W) : {}));
-    yield () => W.done || W.anim === 'idle';
-    yield 40;
+    // 小怪（含精英）赢了不播 celebrate，直接结算。包里没有庆祝帧。
+    // Boss 和城市对手仍按原表庆祝；玩家赢了也按原表庆祝。出场 intro 和 knocked_down_death 仍保留。
+    if (!(this.camp && this.campIsMinion(W))) {
+      W.play(W.has('celebrate') ? 'celebrate' : 'idle', Object.assign({ hold: true }, this.camp ? this.campCelebrateOpts(W) : {}));
+      yield () => W.done || W.anim === 'idle';
+      yield 40;
+    }
     this.showResult();
   }
   showResult() {

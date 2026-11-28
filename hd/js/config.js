@@ -256,9 +256,10 @@ WF.CFG = {
         stage: 'foshan', normals: ['fs_lion', 'fs_coolie'], elite: 'fs_thug', opponent: 'huangshifu', poolOnly: true,
         opponentHp: 1650, cine: 'city', hpMult: 0.95, accAdj: -0.03, delayMult: 0.85, ai: { accuracy: 0.85, delay: [1.0, 4.2] },
       },
-      // 巴黎（挑战模式城市池）：Boss 是铁面人。血量 / 答题仍是原来的数值。
+      // 巴黎（挑战模式城市池）：街上是伊娜，精英是巴斯蒂安，Boss 是铁面人。血量 / 答题仍是原来的数值。
+      // pa_newsboy 已退出街道生成表，不再出场。
       paris: {
-        stage: 'paris', normals: ['pa_newsboy', 'pa_sketcher'], elite: 'pa_porter', opponent: 'iron_mask', poolOnly: true,
+        stage: 'paris', normals: ['pa_sketcher'], elite: 'pa_porter', opponent: 'iron_mask', poolOnly: true,
         opponentHp: 1700, cine: 'city', hpMult: 1.0, accAdj: -0.02, delayMult: 1.1, ai: { accuracy: 0.86, delay: [1.5, 5.6] },
       },
       rocketbase: {
