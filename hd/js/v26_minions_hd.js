@@ -4,6 +4,10 @@
 // 挂钩方式同卢克：不按每帧测到的 fx 重新居中。小怪包内不含庆祝帧，也不画庆祝。
 // v26 city3：城市对手 陈半山（北京）/ 韩多蔚（首尔）/ 雪乃（东京）高清全套 31 动作 236 帧（含庆祝）：
 //   SRC=750 DST=50，固定脚位 fo || d.foot || [24,40]，着地末行 599；按需加载（进对应城市 / 姿势台 / 直打入口 / 首次绘制时才拉）。
+// v26 world：布宜诺斯艾利斯 / 火箭基地 / 华盛顿 / 金字塔 / 少林 / 佛山的小怪，以及法老王、黄师傅、金霸王、米雷巴、马西克。
+//   750→50 脚位 [24,40]；960→64 脚位 [32,54]（五名对手同大师兄，不是陈半山的 50px 脚）。小怪不接庆祝。
+//   法老王 / 黄师傅另接 idle_alt、grab_and_beatdown；米雷巴再加 saw_strip；马西克再加 intro_car、launch_fail、remote_press。
+//   金霸王只接 OPP_ANIMS 的 31 个。盘上没有的动作不造帧。苦力没有倒地消散，整段留在像素图集。
 // 查询参数：
 //   ?beijing=1  跳过地图，进北京街（混混、学徒交替，大师兄做精英；街尾照正式版打陈半山）
 //   ?tokyo=1    跳过地图，进东京街（不良少年与剑道部女生交替；相扑做精英；街尾照正式版打雪乃）
@@ -44,6 +48,29 @@
     chenbanshan:    { src: 750, dst: 50, foot: [24, 40], lab: 'chenbanshanlab', fight: 'chenbanshanfight', city: 'beijing', opp: true },
     handawei:       { src: 750, dst: 50, foot: [24, 40], lab: 'handaweilab', fight: 'handaweifight', city: 'seoul', opp: true },
     yukino:         { src: 750, dst: 50, foot: [24, 40], lab: 'yukinolab', fight: 'yukinofight', city: 'tokyo', opp: true },
+    ar_gaucho:      { src: 750, dst: 50, foot: [24, 40], lab: 'gaucholab', city: 'buenosaires' },
+    ar_tango:       { src: 750, dst: 50, foot: [24, 40], lab: 'tangolab', city: 'buenosaires' },
+    ar_ranchero:    { src: 960, dst: 64, foot: [32, 54], lab: 'rancherolab', city: 'buenosaires' },
+    rb_engineer:    { src: 750, dst: 50, foot: [24, 40], lab: 'engineerlab', city: 'rocketbase' },
+    rb_intern:      { src: 750, dst: 50, foot: [24, 40], lab: 'internlab', city: 'rocketbase' },
+    rb_security:    { src: 960, dst: 64, foot: [32, 54], lab: 'securitylab', city: 'rocketbase' },
+    dc_suit:        { src: 750, dst: 50, foot: [24, 40], lab: 'suitlab', city: 'washington' },
+    dc_reporter:    { src: 750, dst: 50, foot: [24, 40], lab: 'reporterlab', city: 'washington' },
+    dc_captain:     { src: 960, dst: 64, foot: [32, 54], lab: 'captainlab', city: 'washington' },
+    eg_mummy:       { src: 750, dst: 50, foot: [24, 40], lab: 'mummylab', city: 'pyramid' },
+    eg_guard:       { src: 750, dst: 50, foot: [24, 40], lab: 'guardlab', city: 'pyramid' },
+    eg_priest:      { src: 960, dst: 64, foot: [32, 54], lab: 'priestlab', city: 'pyramid' },
+    sl_sweeper:     { src: 750, dst: 50, foot: [24, 40], lab: 'sweeperlab', city: 'shaolin' },
+    sl_staffmonk:   { src: 750, dst: 50, foot: [24, 40], lab: 'staffmonklab', city: 'shaolin' },
+    sl_bronze:      { src: 960, dst: 64, foot: [32, 54], lab: 'bronzelab', city: 'shaolin' },
+    fs_lion:        { src: 960, dst: 64, foot: [32, 54], lab: 'lionlab', city: 'foshan' },
+    fs_coolie:      { src: 750, dst: 50, foot: [24, 40], lab: 'coolielab', city: 'foshan' },
+    fs_thug:        { src: 960, dst: 64, foot: [32, 54], lab: 'thuglab', city: 'foshan' },
+    falaowang:      { src: 960, dst: 64, foot: [32, 54], lab: 'falaowanglab', fight: 'falaowangfight', city: 'pyramid', opp: true },
+    huangshifu:     { src: 960, dst: 64, foot: [32, 54], lab: 'huangshifulab', fight: 'huangshifufight', city: 'foshan', opp: true },
+    jinbawang:      { src: 960, dst: 64, foot: [32, 54], lab: 'jinbawanglab', fight: 'jinbawangfight', city: 'washington', opp: true },
+    mileiba:        { src: 960, dst: 64, foot: [32, 54], lab: 'mileibalab', fight: 'mileibafight', city: 'buenosaires', opp: true },
+    maxike:         { src: 960, dst: 64, foot: [32, 54], lab: 'maxikelab', fight: 'maxikefight', city: 'rocketbase', opp: true },
   };
   const HD_ANIMS = ['idle', 'walk', 'combo_a', 'heavy_punch', 'block', 'hit_swap',
     'knocked_down', 'knocked_down_death', 'intro'];
@@ -53,6 +80,13 @@
     'heavy_kick', 'uppercut', 'dash_punch', 'hyper_combo', 'mega_charge_a', 'mega_charge_b', 'block', 'block_hit',
     'block_recover', 'hit_swap', 'stunned', 'burned', 'back_launch_knockdown', 'knocked_down', 'knocked_down_get_up',
     'knocked_down_death', 'dodge_roll', 'clash_lock', 'clash_impact', 'clash_win', 'clash_lose', 'celebrate'];
+  // 盘上已有、campaign.js 里也有、且不在 31 个 OPP_ANIMS 里的额外动作。没有 hyper_combo 的对手由下面的 if (!an) return 跳过。
+  const BOSS_EXTRA = {
+    falaowang: ['idle_alt', 'grab_and_beatdown'],
+    huangshifu: ['idle_alt', 'grab_and_beatdown'],
+    mileiba: ['idle_alt', 'grab_and_beatdown', 'saw_strip'],
+    maxike: ['idle_alt', 'grab_and_beatdown', 'intro_car', 'launch_fail', 'remote_press'],
+  };
   const OPP_FIRST = { idle: 1, walk: 1, run: 1, intro: 1 };
   const OPP_LAB_KEYS = { Digit1: 'idle', Digit2: 'walk', Digit3: 'run', Digit4: 'intro', Digit5: 'combo_a',
     Digit6: 'heavy_punch', Digit7: 'hit_swap', Digit8: 'knocked_down', Digit9: 'celebrate', Digit0: 'hyper_combo' };
@@ -72,9 +106,10 @@
 
   Object.keys(CHARS).forEach(id => {
     const conf = CHARS[id];
-    const cells = {}, animOf = {}, frames = Object.create(null), animLeft = Object.create(null);
+    const cells = {}, animOf = {}, frames = Object.create(null), animLeft = Object.create(null), animBad = Object.create(null);
     const A = window.WF_ASSETS && window.WF_ASSETS[id] && window.WF_ASSETS[id].anims;
-    const list = conf.opp ? OPP_ANIMS : HD_ANIMS;
+    const extra = conf.opp && BOSS_EXTRA[id];
+    const list = conf.opp ? (extra ? OPP_ANIMS.concat(extra) : OPP_ANIMS) : HD_ANIMS;
     if (A) {
       list.forEach(name => {
         const an = A[name]; if (!an) return;
@@ -92,11 +127,11 @@
       const rec = frames[key] = { normal: im, white: null, red: null, black: null, anim: name };
       const fin = () => { animLeft[name]--; if (core) { pending--; settle(); } if (--left === 0) oneDone(); };
       im.onload = fin;
-      im.onerror = () => { rec.failed = true; fin(); };
+      im.onerror = () => { rec.failed = true; animBad[name] = true; fin(); };
       if (!core) im.fetchPriority = 'low';
       im.src = 'assets/' + id + '_hd/frames/' + path + '.webp';
     }
-    // 还没开始拉的格子 frames[c] 为空，canUseHd 直接退回原版图集；同一动作的格子同批入队，不会半套高清半套像素。
+    // 还没开始拉的格子 frames[c] 为空，canUseHd 直接退回原版图集。任一格失败则整段动作留在像素图集，不混用高清和像素。
     let started = false;
     function startLoad() {
       if (started) return whenAll;
@@ -113,7 +148,7 @@
       }
       return whenAll;
     }
-    bag[id] = { conf: conf, cells: cells, animOf: animOf, frames: frames, animLeft: animLeft, anims: list,
+    bag[id] = { conf: conf, cells: cells, animOf: animOf, frames: frames, animLeft: animLeft, animBad: animBad, anims: list,
       load: startLoad, started: () => started, loaded: whenAll };
     conf.enabledFlag = 'hd_' + id;
     WF[conf.enabledFlag] = flag('hd' + id.replace(/^(bj_|ty_|sl_)/, ''), WF.hdMinion);
@@ -190,7 +225,7 @@
     if (!(WF.hdChar && WF.hdMinion && WF[b.conf.enabledFlag])) return false;
     if (!b.started()) { b.load(); return false; }
     const r = b.frames[cell];
-    return !!(r && !r.failed && !b.animLeft[r.anim] && isDefaultSheet(id, set));
+    return !!(r && !r.failed && !b.animBad[r.anim] && !b.animLeft[r.anim] && isDefaultSheet(id, set));
   }
 
   function footOf(id, fo) {
